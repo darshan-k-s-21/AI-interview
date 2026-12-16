@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Your name | Prepwise{% endblock %}
+{% block content %}
+<div class="form-shell setup-shell">
+  {% set active_step = 1 %}
+  {% include "setup_progress.html" %}
+  <section class="setup-intro">
+    <span class="setup-kicker"><span aria-hidden="true">✦</span> A QUICK PERSONALIZED SETUP</span>
+    <h1>First, what should we call you?</h1>
+    <p>Your practice interview and feedback will be tailored to you.</p>
+  </section>
+  <form id="applicant-form" class="setup-form">
+    <label class="form-label" for="full-name">Your name</label>
+    <div class="setup-input-wrap">
+      <span class="setup-input-icon" aria-hidden="true">☺</span>
+      <input id="full-name" class="form-control form-control-lg" minlength="2" maxlength="120" required autocomplete="name" placeholder="e.g. Alex Morgan">
+    </div>
+    <p id="name-preview" class="setup-field-hint" aria-live="polite">Your name will appear on your interview report.</p>
+    <div id="form-error" class="alert alert-danger mt-3 d-none"></div>
+    <button class="setup-submit mt-4" type="submit">Continue <span aria-hidden="true">→</span></button>
+  </form>
+  <p class="setup-privacy"><span aria-hidden="true">🔒</span> Your practice details stay private to your interview.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const nameInput = document.querySelector("#full-name");
+const namePreview = document.querySelector("#name-preview");
+nameInput.addEventListener("input", () => {
+  const name = nameInput.value.trim();
+  namePreview.textContent = name
+    ? `Nice to meet you, ${name}. Let's find a role to practise for.`
+    : "Your name will appear on your interview report.";
+});
+
+document.querySelector("#applicant-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = nameInput.value.trim();
+  if (name.length < 2) return showError("Please enter your full name.");
+  sessionStorage.setItem("applicantName", name);
+  setLoading(event.submitter || document.querySelector("#applicant-form button[type='submit']"), true);
+  window.location.href = "/role";
+});
+</script>
+{% endblock %}

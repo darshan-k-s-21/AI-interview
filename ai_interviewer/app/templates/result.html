@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Interview report | Prepwise{% endblock %}
+{% block content %}
+<div id="report-loading" class="text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-3">Loading your report…</p></div>
+<div id="report" class="d-none">
+  <section class="report-hero">
+    <div><p class="step-label">Final performance report</p><h1 id="applicant-name"></h1><p id="role-and-date" class="text-secondary"></p></div>
+    <div class="score-ring"><strong id="overall-score"></strong><span>/ 100</span></div>
+  </section>
+  <section class="mt-4"><h2>Category scores</h2><div id="category-scores" class="score-grid"></div></section>
+  <section class="row g-4 mt-2">
+    <div class="col-md-6"><div class="report-card"><h3>Strengths</h3><ul id="strengths"></ul></div></div>
+    <div class="col-md-6"><div class="report-card"><h3>Areas to improve</h3><ul id="weaknesses"></ul></div></div>
+  </section>
+  <section class="report-card mt-4"><h3>Improvement plan</h3><ul id="suggestions"></ul><h4 class="mt-4">Recommended topics</h4><div id="topics" class="topic-list"></div></section>
+  <section class="mt-4"><h2>Answer-level feedback</h2><div id="answer-feedback"></div></section>
+  <div class="text-center mt-5"><a class="btn btn-primary" href="/">Start another interview</a></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/report.js"></script>
+{% endblock %}

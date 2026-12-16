@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Choose your role | Prepwise{% endblock %}
+{% block content %}
+<div class="form-shell wide setup-shell">
+  {% set active_step = 2 %}
+  {% include "setup_progress.html" %}
+  <section class="setup-intro">
+    <span class="setup-kicker"><span aria-hidden="true">✦</span> YOUR NEXT OPPORTUNITY</span>
+    <h1 id="role-heading">What role are you preparing for?</h1>
+    <p id="role-greeting">Choose a role to make your practice questions relevant.</p>
+  </section>
+  <form id="role-form" class="setup-form">
+    <fieldset class="role-fieldset">
+      <legend class="form-label">Choose a role</legend>
+      <div class="role-grid">
+      {% for role in ["Python Backend Developer","Python Developer","Full Stack Developer","Java Developer","Data Analyst","Software Developer"] %}
+      <label class="role-option"><input type="radio" name="role" value="{{ role }}"><span><span class="role-check" aria-hidden="true">✓</span>{{ role }}</span></label>
+      {% endfor %}
+      </div>
+    </fieldset>
+    <label class="form-label mt-4" for="custom-role">Or add your own role</label>
+    <input id="custom-role" class="form-control form-control-lg" maxlength="160" placeholder="e.g. DevOps Engineer" autocomplete="organization-title">
+    <p id="role-selection-hint" class="setup-field-hint" aria-live="polite">Pick a role above or type a different one.</p>
+    <div id="form-error" class="alert alert-danger mt-3 d-none"></div>
+    <button class="setup-submit mt-3" type="submit">Continue <span aria-hidden="true">→</span></button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const applicantName = sessionStorage.getItem("applicantName") || "";
+document.querySelector("#role-greeting").textContent = applicantName
+  ? `Hi ${applicantName}, choose a role to make your practice questions relevant.`
+  : "Choose a role to make your practice questions relevant.";
+
+const customRole = document.querySelector("#custom-role");
+const selectionHint = document.querySelector("#role-selection-hint");
+function updateRoleHint() {
+  const role = customRole.value.trim() || document.querySelector('input[name="role"]:checked')?.value;
+  selectionHint.textContent = role ? `Practice interview tailored for: ${role}` : "Pick a role above or type a different one.";
+}
+document.querySelectorAll('input[name="role"]').forEach((input) => {
+  input.addEventListener("change", () => {
+    customRole.value = "";
+    updateRoleHint();
+  });
+});
+customRole.addEventListener("input", updateRoleHint);
+
+document.querySelector("#role-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const custom = customRole.value.trim();
+  const selected = document.querySelector('input[name="role"]:checked')?.value;
+  const role = custom || selected;
+  if (!role) return showError("Choose or enter a job role.");
+  if (!applicantName) {
+    showError("Your setup has expired. Please start again from the beginning.");
+    return;
+  }
+  try {
+    setLoading(event.submitter, true);
+    const applicant = await apiRequest("/api/v1/applicants", {
+      method: "POST",
+      body: JSON.stringify({full_name: applicantName, job_role: role})
+    });
+    sessionStorage.setItem("applicantId", applicant.id);
+    sessionStorage.setItem("jobRole", role);
+    window.location.href = "/resume";
+  } catch (error) {
+    showError(error.message);
+    setLoading(event.submitter, false);
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,8 @@
+<nav class="setup-stepper" aria-label="Interview setup progress">
+  {% for label, number in [("Your name", 1), ("Target role", 2), ("Resume", 3), ("Interview", 4)] %}
+  <div class="setup-step{% if number < active_step %} is-complete{% elif number == active_step %} is-current{% endif %}"{% if number == active_step %} aria-current="step"{% endif %}>
+    <span class="setup-step-marker">{% if number < active_step %}✓{% else %}0{{ number }}{% endif %}</span>
+    <span class="setup-step-label">{{ label }}</span>
+  </div>
+  {% endfor %}
+</nav>

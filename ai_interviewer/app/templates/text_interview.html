@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Text interview | Prepwise{% endblock %}
+{% block content %}
+<div class="interview-layout">
+  <aside class="interview-sidebar">
+    <p class="step-label">Live interview</p>
+    <h2 id="role-title"></h2>
+    <div class="progress-track"><span id="interview-progress" style="width:0%"></span></div>
+    <p id="question-counter">Preparing interview…</p>
+    <button id="delete-button" class="btn btn-outline-danger btn-sm mt-4">Delete my interview data</button>
+  </aside>
+  <section class="chat-panel" aria-label="Chat with Priya">
+    <header class="chat-header">
+      <div class="chat-interviewer-avatar" aria-hidden="true">P</div>
+      <div class="chat-heading">
+        <h2>Priya</h2>
+        <span><i aria-hidden="true"></i> AI practice partner</span>
+      </div>
+      <span class="chat-mode-label">Text interview</span>
+    </header>
+    <div id="messages" class="messages" aria-live="polite">
+      <div id="chat-loading" class="message interviewer typing d-none" role="status" aria-label="Priya is typing">
+        <span class="message-avatar" aria-hidden="true">P</span>
+        <div class="message-bubble">
+          <div class="message-meta"><strong>Priya</strong><span>AI INTERVIEWER</span></div>
+          <span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="visually-hidden">Priya is typing…</span>
+        </div>
+      </div>
+    </div>
+    <form id="answer-form" class="answer-form">
+      <div class="chat-input-wrap">
+        <textarea id="answer" class="form-control" rows="2" maxlength="12000" placeholder="Message Priya…" aria-label="Your answer" required></textarea>
+        <button class="chat-send-button" type="submit" aria-label="Send answer">
+          <span aria-hidden="true">↑</span>
+        </button>
+      </div>
+      <p class="chat-input-hint">Press Enter to send · Shift + Enter for a new line</p>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/interview.js"></script>
+{% endblock %}

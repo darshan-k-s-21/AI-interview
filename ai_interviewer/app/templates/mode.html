@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Choose your interview | Prepwise{% endblock %}
+{% block content %}
+<div class="form-shell wide setup-shell mode-setup-shell">
+  {% set active_step = 4 %}
+  {% include "setup_progress.html" %}
+  <section class="setup-intro text-center">
+    <span class="setup-kicker"><span aria-hidden="true">✦</span> YOUR RESUME IS READY</span>
+    <h1>How would you like to practise?</h1>
+    <p>Choose the interview style that feels right. You can take your time with either one.</p>
+  </section>
+  <div class="row g-3 mt-2 mode-grid setup-mode-grid">
+    <div class="col-md-6">
+      <button class="mode-card setup-mode-card" type="button" data-mode="text">
+        <span class="mode-card-icon" aria-hidden="true">Aa</span>
+        <span class="mode-card-label">TEXT PRACTICE</span>
+        <h2>Chat with Priya</h2>
+        <p>Think through each question and type your answer at your own pace.</p>
+        <strong>Start text interview <span aria-hidden="true">→</span></strong>
+      </button>
+    </div>
+    <div class="col-md-6">
+      <button class="mode-card setup-mode-card" type="button" data-mode="video">
+        <span class="mode-card-icon" aria-hidden="true">◉</span>
+        <span class="mode-card-label">VIDEO PRACTICE</span>
+        <h2>Meet Priya</h2>
+        <p>Practise speaking your answers in a face-to-face video conversation.</p>
+        <strong>Start video interview <span aria-hidden="true">→</span></strong>
+      </button>
+    </div>
+  </div>
+  <div id="form-error" class="alert alert-danger mt-3 d-none" role="alert"></div>
+  <p class="setup-privacy mode-privacy"><span aria-hidden="true">✦</span> Both options use your resume to personalize the interview.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const modeCards = [...document.querySelectorAll(".mode-card")];
+const interviewId = sessionStorage.getItem("interviewId");
+
+if (!interviewId) {
+  showError("Your interview setup has expired. Start again from the beginning.");
+  modeCards.forEach((card) => { card.disabled = true; });
+}
+
+modeCards.forEach((card) => card.addEventListener("click", async () => {
+  modeCards.forEach((option) => { option.disabled = true; });
+  card.classList.add("is-loading");
+  try {
+    await apiRequest(`/api/v1/interviews/${interviewId}/mode`, {
+      method: "PATCH",
+      body: JSON.stringify({mode: card.dataset.mode})
+    });
+    window.location.href = card.dataset.mode === "video" ? "/interview/video" : "/interview/text";
+  } catch (error) {
+    showError(error.message);
+    card.classList.remove("is-loading");
+    modeCards.forEach((option) => { option.disabled = false; });
+  }
+}));
+</script>
+{% endblock %}

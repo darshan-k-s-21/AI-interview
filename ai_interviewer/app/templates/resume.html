@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Your resume | Prepwise{% endblock %}
+{% block content %}
+<div class="form-shell wide setup-shell">
+  {% set active_step = 3 %}
+  {% include "setup_progress.html" %}
+  <section class="setup-intro">
+    <span class="setup-kicker"><span aria-hidden="true">✦</span> MAKE IT PERSONAL</span>
+    <h1>Bring your experience into the room.</h1>
+    <p>We’ll use your resume to prepare relevant questions, then take you straight to your interview choice.</p>
+  </section>
+  <form id="resume-form" class="setup-form">
+    <label id="resume-dropzone" class="upload-zone resume-dropzone" for="resume-file">
+      <span class="upload-icon" aria-hidden="true">↑</span>
+      <strong>Drop your resume here, or <span>browse files</span></strong>
+      <small>PDF only · Up to 5 MB</small>
+      <span id="file-name" class="file-name">Choose a PDF to continue</span>
+      <input id="resume-file" type="file" accept=".pdf,application/pdf" class="visually-hidden">
+    </label>
+    <div id="form-error" class="alert alert-danger mt-3 d-none"></div>
+    <p id="upload-status" class="upload-status d-none" role="status" aria-live="polite"></p>
+    <button id="continue-button" class="setup-submit mt-4" type="submit" disabled>Upload and continue <span aria-hidden="true">→</span></button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const fileInput = document.querySelector("#resume-file");
+const fileName = document.querySelector("#file-name");
+const dropzone = document.querySelector("#resume-dropzone");
+const continueButton = document.querySelector("#continue-button");
+const uploadStatus = document.querySelector("#upload-status");
+const maxFileSize = 5 * 1024 * 1024;
+let selectedFile = null;
+
+function chooseFile(file) {
+  const isPdf = file && (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"));
+  if (!isPdf) {
+    selectedFile = null;
+    fileName.textContent = "Choose a PDF to continue";
+    dropzone.classList.remove("has-file");
+    continueButton.disabled = true;
+    showError("Please choose a PDF resume.");
+    return;
+  }
+  if (file.size > maxFileSize) {
+    selectedFile = null;
+    fileName.textContent = "Choose a PDF to continue";
+    dropzone.classList.remove("has-file");
+    continueButton.disabled = true;
+    showError("Your resume must be 5 MB or smaller.");
+    return;
+  }
+  selectedFile = file;
+  fileName.textContent = `${file.name} · ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+  dropzone.classList.add("has-file");
+  continueButton.disabled = false;
+  document.querySelector("#form-error").classList.add("d-none");
+}
+
+fileInput.addEventListener("change", () => chooseFile(fileInput.files[0]));
+dropzone.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  dropzone.classList.add("is-dragging");
+});
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("is-dragging"));
+dropzone.addEventListener("drop", (event) => {
+  event.preventDefault();
+  dropzone.classList.remove("is-dragging");
+  chooseFile(event.dataTransfer.files[0]);
+});
+
+document.querySelector("#resume-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submitButton = event.submitter || continueButton;
+  if (!selectedFile) {
+    showError("Choose a PDF resume before continuing.");
+    return;
+  }
+  const applicantId = sessionStorage.getItem("applicantId");
+  if (!applicantId) {
+    showError("Your setup has expired. Please start again from the beginning.");
+    return;
+  }
+  try {
+    setLoading(submitButton, true);
+    uploadStatus.textContent = "Uploading and analyzing your resume…";
+    uploadStatus.classList.remove("d-none");
+    let interviewId = sessionStorage.getItem("interviewId");
+    if (!interviewId) {
+      const interview = await apiRequest("/api/v1/interviews", {
+        method: "POST",
+        body: JSON.stringify({applicant_id: applicantId})
+      });
+      interviewId = interview.id;
+      sessionStorage.setItem("interviewId", interviewId);
+    }
+    const form = new FormData();
+    form.append("upload", selectedFile);
+    await apiRequest(`/api/v1/interviews/${interviewId}/resume`, {
+      method: "POST",
+      body: form
+    });
+    uploadStatus.textContent = "Resume ready. Choose your interview style…";
+    window.location.href = "/mode";
+  } catch (error) {
+    showError(error.message);
+    uploadStatus.classList.add("d-none");
+    setLoading(submitButton, false);
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Video interview | Prepwise{% endblock %}
+{% block content %}
+<div class="text-center">
+  <p class="step-label">Video practice</p>
+  <h1>Meet Priya</h1>
+  <p class="text-secondary">Practise answering out loud in a relaxed, face-to-face interview.</p>
+</div>
+<div id="video-status" class="alert alert-info mt-4">Checking your video interview…</div>
+<div id="video-setup" class="report-card d-none mt-4">
+  <h2>Video setup needed</h2>
+  <p>Configure the video interview provider by adding these values to <code>.env</code>:</p>
+  <pre>BEY_API_KEY=your_beyond_presence_api_key
+BEYOND_PRESENCE_AGENT_ID=your_agent_id</pre>
+  <p class="small text-secondary">The custom LiveKit room and session-context API require a Beyond Presence Growth plan or above.</p>
+  <p class="small text-secondary mb-0">The agent's Studio instructions should tell it to follow session context, conduct a mock interview, ask one question at a time, and wait for each answer. Session context supplies the applicant's role and extracted profile. The transcript is evaluated by this app's Groq scoring service.</p>
+</div>
+<div id="video-call" class="report-card mt-4 d-none">
+  <div id="managed-video-call" class="d-none">
+    <label class="form-check d-flex justify-content-center align-items-start gap-2 mb-3">
+      <input id="profile-consent" class="form-check-input mt-1" type="checkbox">
+      <span class="form-check-label small">I understand that the hosted video call is provided by Beyond Presence, that it processes my spoken audio, and that the resulting transcript is sent to Groq for scoring. The hosted call does not receive my resume.</span>
+    </label>
+    <div class="d-flex flex-wrap gap-2 justify-content-center mb-3">
+      <button id="hosted-start-button" class="btn btn-primary" disabled>Start video interview with Priya</button>
+      <button id="hosted-finish-button" class="btn btn-success" disabled>Finish and generate report</button>
+      <button id="hosted-delete-button" class="btn btn-outline-danger btn-sm">Delete interview data</button>
+    </div>
+    <div id="managed-video-frame" class="video-frame d-none">
+      <div class="avatar-placeholder">Priya will appear here after you start.</div>
+    </div>
+    <p class="small text-secondary text-center mt-3">After starting, click the embedded call's Connect/Start button and allow microphone access if asked. When the call ends, return here and choose Finish to generate your report. Your resume stays in Prepwise and is not shared with the hosted video service.</p>
+  </div>
+  <details class="small mt-3">
+    <summary>Advanced: LiveKit integration (Growth plan required)</summary>
+    <div class="pt-3">
+  <div id="avatar-video" class="video-frame">
+    <div class="avatar-placeholder">Waiting for the interviewer avatar to join…</div>
+  </div>
+  <div id="livekit-audio" class="d-none"></div>
+  <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+    <button id="connect-button" class="btn btn-primary" disabled>Connect and share profile</button>
+    <button id="disconnect-button" class="btn btn-outline-secondary" disabled>Disconnect</button>
+    <button id="finish-button" class="btn btn-success" disabled>Finish interview</button>
+  </div>
+  <p id="call-hint" class="small text-secondary text-center mt-3 mb-0">Use headphones if possible to reduce echo. Finish after you have answered the interview questions. The interview transcript is also sent to Groq to generate your report.</p>
+  <p class="small text-secondary text-center mt-2">Deleting the interview here removes local app data. Manage any Beyond Presence copy of the conversation in your Beyond Presence account.</p>
+  <div class="text-center mt-3"><button id="delete-button" class="btn btn-outline-danger btn-sm">Delete interview data</button></div>
+    </div>
+  </details>
+</div>
+<div class="text-center mt-4">
+  <a class="btn btn-outline-primary" href="/interview/text">Use text interview instead</a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="/static/js/video_interview.js"></script>
+{% endblock %}
