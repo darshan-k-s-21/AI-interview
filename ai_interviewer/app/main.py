@@ -54,9 +54,38 @@ app.include_router(report_router)
 app.include_router(video_router)
 
 
-@app.get("/_stcore/health")
+def _get_streamlit_base_url() -> str:
+    try:
+        from streamlit import config as st_config
+
+        base_url = st_config.get_option("server.baseUrlPath") or ""
+        return str(base_url).strip("/")
+    except Exception:
+        return ""
+
+
+@app.api_route("/_stcore/health", methods=["GET", "HEAD", "OPTIONS"])
+@app.api_route("/_stcore/script-health-check", methods=["GET", "HEAD", "OPTIONS"])
+@app.api_route("/healthz", methods=["GET", "HEAD", "OPTIONS"])
+@app.api_route("/script-health-check", methods=["GET", "HEAD", "OPTIONS"])
 async def streamlit_health() -> PlainTextResponse:
     return PlainTextResponse("ok")
+
+
+_st_base_url = _get_streamlit_base_url()
+if _st_base_url:
+    for _health_path in (
+        f"/{_st_base_url}/_stcore/health",
+        f"/{_st_base_url}/_stcore/script-health-check",
+        f"/{_st_base_url}/healthz",
+        f"/{_st_base_url}/script-health-check",
+    ):
+        app.add_api_route(
+            _health_path,
+            streamlit_health,
+            methods=["GET", "HEAD", "OPTIONS"],
+            include_in_schema=False,
+        )
 
 
 @app.get("/")
