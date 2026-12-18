@@ -59,6 +59,28 @@ Presence API key stays server-side. The transcript is sent to Groq for scoring.
 Deleting video interview data here removes local resume and report data; a
 Beyond Presence-hosted conversation must be managed separately in that account.
 
+## Streamlit App & Community Cloud Deployment
+
+Run the Streamlit frontend locally:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+To deploy on **Streamlit Community Cloud** (`share.streamlit.io`):
+
+1. Push this repository to GitHub.
+2. Create a new app pointing to `streamlit_app.py` as the main file path.
+3. Add your secrets under **App Settings → Secrets**:
+
+```toml
+GROQ_API_KEY = "your-groq-api-key"
+GROQ_MODEL = "openai/gpt-oss-20b"
+# Optional Beyond Presence video mode:
+# BEY_API_KEY = "your-beyond-presence-api-key"
+# BEYOND_PRESENCE_AGENT_ID = "your-agent-id"
+```
+
 ## Tests
 
 ```bash

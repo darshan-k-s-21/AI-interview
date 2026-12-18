@@ -6,3 +6,4 @@ __pycache__/
 private_uploads/*
 !private_uploads/.gitkeep
 .pytest_cache/
+.streamlit/secrets.toml

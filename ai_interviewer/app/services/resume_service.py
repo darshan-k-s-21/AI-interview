@@ -11,16 +11,20 @@ class ResumeValidationError(ValueError):
     pass
 
 
-def _validate_pdf(upload: UploadFile) -> None:
-    if upload.content_type != "application/pdf":
+def _validate_pdf_metadata(filename: str | None, content_type: str | None) -> None:
+    if content_type != "application/pdf":
         raise ResumeValidationError("Only PDF files are accepted.")
-    if not upload.filename or not upload.filename.lower().endswith(".pdf"):
+    if not filename or not filename.lower().endswith(".pdf"):
         raise ResumeValidationError("The uploaded file must have a .pdf extension.")
 
 
-def extract_resume_text(upload: UploadFile) -> tuple[Path, str]:
-    _validate_pdf(upload)
-    data = upload.file.read(settings.max_upload_bytes + 1)
+def extract_resume_text_from_bytes(
+    filename: str | None,
+    content_type: str | None,
+    data: bytes,
+) -> tuple[Path, str]:
+    """Validate PDF bytes, extract readable text, and persist to private uploads."""
+    _validate_pdf_metadata(filename, content_type)
     if not data:
         raise ResumeValidationError("The uploaded PDF is empty.")
     if len(data) > settings.max_upload_bytes:
@@ -42,3 +46,9 @@ def extract_resume_text(upload: UploadFile) -> tuple[Path, str]:
 
     destination.write_bytes(data)
     return destination, text.strip()
+
+
+def extract_resume_text(upload: UploadFile) -> tuple[Path, str]:
+    _validate_pdf_metadata(upload.filename, upload.content_type)
+    data = upload.file.read(settings.max_upload_bytes + 1)
+    return extract_resume_text_from_bytes(upload.filename, upload.content_type, data)
