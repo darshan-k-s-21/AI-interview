@@ -1,7 +1,30 @@
 from contextlib import asynccontextmanager
+import os
 from pathlib import Path
+import sys
+
+APP_PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+if str(APP_PACKAGE_ROOT) not in sys.path:
+    sys.path.insert(0, str(APP_PACKAGE_ROOT))
+
+
+def _sync_streamlit_secrets() -> None:
+    """Expose Streamlit Cloud secrets as environment variables when running under Streamlit."""
+    try:
+        import streamlit as st
+
+        secrets_dict = dict(st.secrets)
+    except Exception:
+        return
+    for key, value in secrets_dict.items():
+        if isinstance(value, (str, int, float, bool)) and key not in os.environ:
+            os.environ[key] = str(value)
+
+
+_sync_streamlit_secrets()
 
 from fastapi import FastAPI, Request
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -29,6 +52,11 @@ app.include_router(interview_router)
 app.include_router(resume_router)
 app.include_router(report_router)
 app.include_router(video_router)
+
+
+@app.get("/_stcore/health")
+async def streamlit_health() -> PlainTextResponse:
+    return PlainTextResponse("ok")
 
 
 @app.get("/")
