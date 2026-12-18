@@ -24,6 +24,7 @@
 {% endblock %}
 {% block scripts %}
 <script>
+sessionStorage.clear();
 const nameInput = document.querySelector("#full-name");
 const namePreview = document.querySelector("#name-preview");
 nameInput.addEventListener("input", () => {
