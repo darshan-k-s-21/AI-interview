@@ -7,6 +7,12 @@ const labels = {
   answer_relevance_completeness: ["Relevance & completeness", 15]
 };
 
+function escapeHtml(value) {
+  const element = document.createElement("div");
+  element.textContent = String(value);
+  return element.innerHTML;
+}
+
 function listItems(element, values) {
   element.innerHTML = values.map(value => `<li>${escapeHtml(value)}</li>`).join("");
 }
